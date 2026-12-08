@@ -1112,7 +1112,7 @@ function render() {
       tick.setAttribute("aria-label", m.done ? "未完了に戻す" : "完了にする");
       tick.onclick = async () => {
         tick.disabled = true;
-        try { await store.update(m.id, { done: !m.done }); say(m.done ? "未完了に戻しました" : "完了にしました。Nice!"); if (!m.done) ukulele("pluck"); }
+        try { await store.update(m.id, { done: !m.done }); say(m.done ? "未完了に戻しました" : "完了にしました。Nice!"); }
         catch { tick.disabled = false; say("変更できませんでした", true); }
       };
       if (m.done) li.classList.add("done");
@@ -1237,12 +1237,10 @@ function swimHonu() {
     honu.appendChild($("honu-art").content.cloneNode(true));
     honu.style.left = "calc(50% - 115px)";
     document.body.appendChild(honu);
-    ukulele("strum");
     honu.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 1600 }).onfinish = () => honu.remove();
     return;
   }
   burst();
-  ukulele("strum");
   swim(false, 0);
   swim(true, 550);
 }
@@ -1337,9 +1335,9 @@ $("theme").onclick = () => {
 };
 
 // ---- ウクレレの音(ファイルは使わず、その場で弦の音を作る) ----
-// 音のモード: music=BGMと効果音 / effect=効果音だけ / off=音なし
-const SOUND = "omoitsuki-sound", SOUND_MODES = { music: "音楽", effect: "効果音だけ", off: "音なし" };
-let soundMode = read(SOUND) === "on" ? "music" : SOUND_MODES[read(SOUND)] ? read(SOUND) : "music";
+// 音のモード: music=ウクレレと波の音 / off=音なし
+const SOUND = "omoitsuki-sound", SOUND_MODES = { music: "音楽", off: "音なし" };
+let soundMode = read(SOUND) === "off" ? "off" : "music";
 let audio = null, out = null;
 const strings = new Map();
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
@@ -1376,18 +1374,6 @@ function pluck(freq, at, volume, dest) {
   src.connect(g).connect(dest);
   src.start(at);
 }
-function ukulele(kind) {
-  if (soundMode === "off") return;
-  try {
-    getAudio();
-    const volume = night() ? 0.7 : 1.2;
-    // ウクレレの調弦(G C E A)で、Cの和音を上から下へなでる
-    const notes = kind === "pluck" ? [659.25] : [392, 261.63, 329.63, 523.25];
-    const t = audio.currentTime + 0.02;
-    notes.forEach((f, i) => pluck(f, t + i * 0.035, volume, out));
-  } catch {}
-}
-
 // BGM: のんびりしたウクレレの曲(オリジナル)。8小節をくり返す
 const CHORDS = { C: [67, 60, 64, 72], Am: [69, 60, 64, 69], F: [69, 60, 65, 69], G: [67, 62, 67, 71], Dm: [69, 62, 65, 69], G7: [67, 62, 65, 71] };
 // 半小節ごとの和音
@@ -1406,7 +1392,34 @@ const SONG_MELODY = [
 const PICK_ORDER = [1, 3, 2, 0, 3, 2, 0, 2]; // 弦を弾く順番
 const EIGHTH = 60 / 84 / 2; // テンポ84
 let bgm = null, step = 0, nextAt = 0, timer = 0;
+// 波の音: ザーッという雑音を、寄せては返すように大きく・小さくする
+let sea = null, waveAt = 0;
+function startSea() {
+  const rate = audio.sampleRate, buf = audio.createBuffer(1, rate * 4, rate), data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < data.length; i++) { last = last * 0.9 + (Math.random() * 2 - 1) * 0.1; data[i] = last * 3; }
+  const src = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+  src.buffer = buf;
+  src.loop = true;
+  filter.type = "lowpass";
+  filter.frequency.value = 350;
+  gain.gain.value = 0.0001;
+  src.connect(filter).connect(gain).connect(bgm);
+  src.start();
+  sea = { src, filter, gain };
+  waveAt = audio.currentTime + 0.5;
+}
+function scheduleWave() {
+  if (!sea || waveAt > audio.currentTime + 0.4) return;
+  const t = waveAt, up = 2.2 + Math.random(), down = 3.5 + Math.random() * 1.5, top = 0.45 + Math.random() * 0.3;
+  sea.gain.gain.setTargetAtTime(top, t, up / 3);
+  sea.gain.gain.setTargetAtTime(0.08, t + up, down / 3);
+  sea.filter.frequency.setTargetAtTime(1100, t, up / 3);
+  sea.filter.frequency.setTargetAtTime(300, t + up, down / 3);
+  waveAt = t + up + down;
+}
 function scheduleBgm() {
+  scheduleWave();
   while (nextAt < audio.currentTime + 0.4) {
     const i = step % SONG_MELODY.length;
     // 裏の8分を少し遅らせて、ゆれる感じに
@@ -1422,7 +1435,7 @@ function startBgm() {
   if (soundMode !== "music" || timer || document.hidden) return;
   try {
     getAudio();
-    if (!bgm) { bgm = audio.createGain(); bgm.connect(out); }
+    if (!bgm) { bgm = audio.createGain(); bgm.connect(out); startSea(); }
     const level = night() ? 0.2 : 0.32, now = audio.currentTime;
     bgm.gain.cancelScheduledValues(now);
     bgm.gain.setValueAtTime(0.0001, now);
@@ -1440,6 +1453,8 @@ function stopBgm() {
   bgm.gain.cancelScheduledValues(now);
   bgm.gain.setValueAtTime(bgm.gain.value, now);
   bgm.gain.linearRampToValueAtTime(0, now + 0.4);
+  sea?.src.stop(now + 0.5);
+  sea = null;
   // 次に始めるときは別のバス(音量つまみ)にして、消えかけの音と混ざらないようにする
   bgm = null;
 }
@@ -1460,7 +1475,6 @@ $("sound").onclick = () => {
   showSound();
   if (soundMode === "music") startBgm();
   else stopBgm();
-  ukulele("pluck");
 };
 
 saveBtn.onclick = save;
