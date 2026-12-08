@@ -86,13 +86,33 @@
   .cal-head{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:16px;margin-bottom:6px}
   .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
   .grid .dow{font-size:11px;color:var(--sub)}
-  .grid button{padding:0;height:42px;border-radius:12px;border:2px solid transparent;background:#fbf8f1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:13px}
+  .grid button{padding:0;height:48px;border-radius:12px;border:2px solid transparent;background:#fbf8f1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:13px}
   .grid button.sun{color:#8f3f24}
   .grid button.sat{color:#17595a}
   .grid button.today{background:#e8dcc4;color:#5b4d40}
   .grid button.has{border-color:var(--coral)}
   .grid button[aria-pressed="true"]{background:var(--sea);color:#fff}
   .grid .mark{font-size:10px;height:12px}
+  /* 子どもマーク: 番号入りのお花。色と番号の両方で見分ける */
+  .kid{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;vertical-align:middle}
+  .kid svg{position:absolute;inset:0;width:100%;height:100%}
+  .kid b{position:relative;color:#fff;font-size:13px;font-weight:800;line-height:1}
+  .kid.k1{color:#b4532f}.kid.k2{color:#1f716d}.kid.k3{color:#c7861a}.kid.k4{color:#7b5aa6}
+  .kid.sm{width:25px;height:25px}.kid.sm b{font-size:11px}
+  .kids-pick{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:10px 0 2px;font-size:13px;color:var(--sub)}
+  .kids-pick > span{flex-basis:100%}
+  .kids-pick .kid{width:38px;height:38px}.kids-pick .kid b{font-size:16px}
+  .kids-pick button{padding:2px;border-radius:999px;border:2px dashed transparent;background:none;opacity:.5;transition:opacity .15s,transform .15s}
+  .kids-pick button[aria-pressed="true"]{opacity:1;border-style:solid;border-color:#1f716d;transform:scale(1.08)}
+  body[data-theme="night"] .kids-pick button[aria-pressed="true"]{border-color:#8fe0d6}
+  #kid-filter{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  #kid-filter button{padding:2px 8px;display:inline-flex;align-items:center;gap:2px}
+  #kid-filter button[aria-pressed="true"]{background:#1f716d;border-color:#1f716d;color:#fff}
+  .grid .dots{display:flex;gap:2px;height:6px;margin-top:1px}
+  .grid .dots i{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .grid .dots i.k1{color:#b4532f}.grid .dots i.k2{color:#1f716d}.grid .dots i.k3{color:#c7861a}.grid .dots i.k4{color:#7b5aa6}
+  .grid button[aria-pressed="true"] .dots i{box-shadow:0 0 0 1.5px #fff}
+  li.plan .body .kid{margin-right:2px}
   .badge{background:var(--sea);color:#fff;border-radius:999px;padding:0 9px;font-weight:800}
   .badge.today{background:var(--coral)}
   li.plan{background:#fbf8f1}
@@ -277,6 +297,7 @@
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 11V9a3 3 0 0 1 3-3h11l-3-3M19 13v2a3 3 0 0 1-3 3H5l3 3"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-kid-flower" viewBox="-12 -12 24 24"><g fill="currentColor"><circle cx="0" cy="-6" r="5.6"/><circle cx="5.7" cy="-1.9" r="5.6"/><circle cx="3.5" cy="4.9" r="5.6"/><circle cx="-3.5" cy="4.9" r="5.6"/><circle cx="-5.7" cy="-1.9" r="5.6"/></g><circle r="6.4" fill="currentColor"/><circle r="6.4" fill="#000" opacity=".12"/></symbol>
   <symbol id="hib" viewBox="-50 -50 100 100">
     <g fill="currentColor" stroke="#fff" stroke-width="2">
       <ellipse cx="0" cy="-24" rx="19" ry="24"/><ellipse cx="0" cy="-24" rx="19" ry="24" transform="rotate(72)"/><ellipse cx="0" cy="-24" rx="19" ry="24" transform="rotate(144)"/><ellipse cx="0" cy="-24" rx="19" ry="24" transform="rotate(216)"/><ellipse cx="0" cy="-24" rx="19" ry="24" transform="rotate(288)"/>
@@ -411,6 +432,7 @@
         <div class="kind-new"><input type="text" id="kind-name" maxlength="10" placeholder="例: 美容院" aria-label="新しい項目の名前"><button type="button" id="kind-add">追加</button></div>
         <div class="status" id="kind-status" role="status"></div>
       </div>
+      <div class="kids-pick" id="kids-pick" role="group" aria-label="だれの予定か"><span>だれの予定？(選ばなくてもOK)</span></div>
       <input type="text" id="plan-text" placeholder="予定の内容" aria-label="予定の内容" maxlength="200">
       <div class="when">
         <label>日付<input type="date" id="plan-date"></label>
@@ -441,7 +463,7 @@
       <div class="grid" id="cal-grid"></div>
     </div>
 
-    <div class="head plan-head"><span class="badge" id="plan-label">これからの予定</span></div>
+    <div class="head plan-head"><span class="badge" id="plan-label">これからの予定</span><span class="spacer"></span><span id="kid-filter" hidden></span></div>
     <ul id="plan-list"></ul>
     <button type="button" class="small" id="past-toggle" hidden></button>
   </div>
@@ -668,6 +690,16 @@ const renameTag = (m) => (m.tag === "noteネタ" ? { ...m, tag: "SNS" } : m);
 const CHECKABLE = ["やること", "買い物"];
 let tag = "やること", filter = "すべて", memos = [], store = null, busy = false;
 let editing = null, editingPlan = null, kindTouched = false;
+// 子どもマーク(名前は入れず、何番目の子かを番号と色で示す)
+const KIDS = [1, 2, 3, 4];
+let pickedKids = [], kidFilter = 0;
+const kidsOf = (p) => (Array.isArray(p.kids) ? p.kids.filter((k) => KIDS.includes(k)).sort() : []);
+function kidMark(n, small) {
+  const span = el("span", `kid k${n}${small ? " sm" : ""}`);
+  span.append(ic("kid-flower"), el("b", "", String(n)));
+  span.querySelector("svg").removeAttribute("class");
+  return span;
+}
 
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
@@ -766,7 +798,7 @@ function renderCalendar(all) {
   const days = new Date(year, month + 1, 0).getDate();
   for (let d = 1; d <= days; d++) {
     const key = ymd(new Date(year, month, d));
-    const onDay = all.filter((p) => occursOn(p, key));
+    const onDay = all.filter((p) => occursOn(p, key) && (!kidFilter || kidsOf(p).includes(kidFilter)));
     const count = onDay.length;
     const dow = new Date(year, month, d).getDay();
     const b = el("button", [dow === 0 ? "sun" : "", dow === 6 ? "sat" : "", key === today ? "today" : "", count ? "has" : ""].join(" ").trim());
@@ -775,7 +807,9 @@ function renderCalendar(all) {
     b.setAttribute("aria-label", `${month + 1}月${d}日${count ? ` 予定${count}件` : ""}`);
     const mark = el("span", "mark", count > 1 ? String(count) : "");
     if (count) mark.prepend(ic(icon(onDay[0])));
-    b.append(el("span", "", String(d)), mark);
+    const dots = el("span", "dots");
+    for (const k of KIDS) if (onDay.some((p) => kidsOf(p).includes(k))) dots.appendChild(el("i", `k${k}`));
+    b.append(el("span", "", String(d)), mark, dots);
     b.onclick = () => {
       picked = picked === key ? "" : key;
       if (picked) $("plan-date").value = picked;
@@ -804,23 +838,56 @@ function planItem(p, today) {
   actions.append(editBtn, delBtn);
   const name = kindName(p);
   const body = el("div", "body", !name || name === p.text ? p.text : `${name}｜${p.text}`);
-  body.prepend(ic(icon(p)));
+  body.prepend(ic(icon(p)), ...kidsOf(p).map((k) => kidMark(k, true)));
+  if (kidsOf(p).length) body.setAttribute("aria-label", `${kidsOf(p).map((k) => `${k}人目`).join("・")}の予定 ${body.textContent}`);
   li.append(meta, body, actions);
   if (editingPlan?.id === p.id) li.classList.add("editing");
   return li;
 }
 
+function renderKidFilter(all) {
+  const box = $("kid-filter"), used = KIDS.filter((k) => all.some((p) => kidsOf(p).includes(k)));
+  if (kidFilter && !used.includes(kidFilter)) kidFilter = 0;
+  box.hidden = !used.length;
+  box.replaceChildren(...[0, ...used].map((k) => {
+    const b = el("button", "chip small", k ? "" : "みんな");
+    b.type = "button";
+    if (k) { b.append(kidMark(k, true)); b.setAttribute("aria-label", `${k}人目の予定だけ`); }
+    b.setAttribute("aria-pressed", String(k === kidFilter));
+    b.onclick = () => { kidFilter = k; renderPlans(); };
+    return b;
+  }));
+}
+
+function renderKidsPick() {
+  const box = $("kids-pick");
+  box.replaceChildren(box.firstElementChild, ...KIDS.map((k) => {
+    const b = el("button");
+    b.type = "button";
+    b.append(kidMark(k));
+    b.setAttribute("aria-label", `${k}人目`);
+    b.setAttribute("aria-pressed", String(pickedKids.includes(k)));
+    b.onclick = () => {
+      pickedKids = pickedKids.includes(k) ? pickedKids.filter((x) => x !== k) : [...pickedKids, k].sort();
+      renderKidsPick();
+    };
+    return b;
+  }));
+}
+
 function renderPlans() {
   const all = plans(), today = ymd(new Date());
+  renderKidFilter(all);
   renderCalendar(all);
   const todays = all.filter((p) => occursOn(p, today)).length;
   label($("tab-plan"), "calendar", todays ? `予定(今日${todays})` : "予定");
 
-  const past = all.filter((p) => !weekly(p) && p.date < today);
+  const mine = (p) => !kidFilter || kidsOf(p).includes(kidFilter);
+  const past = all.filter((p) => !weekly(p) && p.date < today && mine(p));
   const items = picked
-    ? all.filter((p) => occursOn(p, picked)).map((p) => ({ ...p, date: picked }))
+    ? all.filter((p) => occursOn(p, picked) && mine(p)).map((p) => ({ ...p, date: picked }))
     : all
-        .filter((p) => weekly(p) || p.date >= today)
+        .filter((p) => (weekly(p) || p.date >= today) && mine(p))
         .map((p) => ({ ...p, date: nextDate(p, today) }))
         .sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
   if (!picked && showPast) items.push(...past.slice().reverse());
@@ -905,7 +972,7 @@ async function addPlan(event) {
     const edited = editingPlan;
     // 消した項目の予定を直すときは、項目を選び直さない限り元のままにする
     const name = edited && !kindTouched && !kinds.some((k) => k.name === kindName(edited)) ? edited.kind : kind;
-    const data = { kind: name, icon: icon({ kind: name, icon: edited?.icon }), text, date, time, repeat, remind };
+    const data = { kind: name, icon: icon({ kind: name, icon: edited?.icon }), kids: pickedKids, text, date, time, repeat, remind };
     if (edited) {
       await store.update(edited.id, data);
       endEditPlan();
@@ -968,6 +1035,8 @@ function startEditPlan(id) {
   $("plan-date").value = p.date;
   $("plan-time").value = p.time || "";
   $("plan-repeat").checked = weekly(p);
+  pickedKids = kidsOf(p);
+  renderKidsPick();
   $("plan-remind").value = String(p.remind || 0);
   label($("plan-add"), "check", "直して保存");
   $("cancel-plan").hidden = false;
@@ -977,6 +1046,8 @@ function startEditPlan(id) {
 }
 
 function clearPlanForm() {
+  pickedKids = [];
+  renderKidsPick();
   $("plan-text").value = "";
   $("plan-time").value = "";
   $("plan-repeat").checked = false;
@@ -1571,6 +1642,7 @@ async function startDesktop() {
   else if (state === "denied") barButton("権限の設定を開く", () => desktop.permissions.manage().catch(() => {}));
 }
 
+renderKidsPick();
 const FEEDBACK_URL = "https://www.threads.com/@koahswtc";
 $("feedback").onclick = () => {
   if (FEEDBACK_URL) window.open(FEEDBACK_URL, "_blank", "noopener");
