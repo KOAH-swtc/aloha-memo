@@ -23,7 +23,9 @@
   .title{position:absolute;left:0;right:0;top:14px;text-align:center;pointer-events:none}
   .title .aloha{display:block;font-family:"Pacifico",cursive;font-weight:400;font-size:46px;line-height:1.15;color:#fff;-webkit-text-stroke:7px #b4532f;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(120,100,70,.16));transform:rotate(-4deg)}
   .title h1{display:inline-block;margin:2px 0 0;padding:3px 18px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(90deg,#b4532f,#b4532f);border:3px solid #fff;border-radius:999px;box-shadow:0 4px 10px rgba(120,100,70,.16)}
-  #theme{position:absolute;right:8px;top:8px;z-index:2;font-size:12px;padding:3px 10px;background:rgba(255,255,255,.88)}
+  #theme,#sound{position:absolute;right:8px;top:8px;z-index:2;font-size:12px;padding:3px 10px;background:rgba(255,255,255,.88)}
+  #sound{right:auto;left:8px}
+  #sound[aria-pressed="false"]{opacity:.7}
   .cloud{animation:drift 18s ease-in-out infinite alternate}
   @keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(22px)}}
   .palm{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4.5s ease-in-out infinite alternate}
@@ -198,7 +200,7 @@
   body[data-theme="night"] .palm,body[data-theme="night"] .prop{filter:brightness(.4) saturate(.8)}
   body[data-theme="night"] .swimmer{opacity:.75}
   body[data-theme="night"] .deco{filter:brightness(.85)}
-  body[data-theme="night"] #theme{background:#27395f}
+  body[data-theme="night"] #theme,body[data-theme="night"] #sound{background:#27395f}
   #amount-row{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:13px;color:var(--sub)}
   #amount{flex:1;font-size:18px;text-align:right;color:var(--ink)}
   .amount{font-size:19px;font-weight:800;margin-top:4px}
@@ -292,6 +294,7 @@
 </svg>
 
 <header class="hero">
+  <button type="button" id="sound" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg>音あり</button>
   <button type="button" id="theme"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>昼</button>
   <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".65" style="stop-color:var(--sky2)"/><stop offset="1" style="stop-color:var(--sky3)"/></linearGradient></defs>
@@ -1109,7 +1112,7 @@ function render() {
       tick.setAttribute("aria-label", m.done ? "未完了に戻す" : "完了にする");
       tick.onclick = async () => {
         tick.disabled = true;
-        try { await store.update(m.id, { done: !m.done }); say(m.done ? "未完了に戻しました" : "完了にしました。Nice!"); }
+        try { await store.update(m.id, { done: !m.done }); say(m.done ? "未完了に戻しました" : "完了にしました。Nice!"); if (!m.done) ukulele("pluck"); }
         catch { tick.disabled = false; say("変更できませんでした", true); }
       };
       if (m.done) li.classList.add("done");
@@ -1234,10 +1237,12 @@ function swimHonu() {
     honu.appendChild($("honu-art").content.cloneNode(true));
     honu.style.left = "calc(50% - 115px)";
     document.body.appendChild(honu);
+    ukulele("strum");
     honu.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 1600 }).onfinish = () => honu.remove();
     return;
   }
   burst();
+  ukulele("strum");
   swim(false, 0);
   swim(true, 550);
 }
@@ -1329,6 +1334,60 @@ $("theme").onclick = () => {
   themeMode = modes[(modes.indexOf(themeMode) + 1) % modes.length];
   write(THEME, themeMode);
   applyTheme();
+};
+
+// ---- ウクレレの音(ファイルは使わず、その場で弦の音を作る) ----
+const SOUND = "omoitsuki-sound";
+let soundOn = read(SOUND) !== "off", audio = null;
+const strings = new Map();
+function pluckBuffer(ctx, freq) {
+  // 弾いた弦の音(Karplus-Strong)。ナイロン弦らしく、高い音を少し丸める
+  const rate = ctx.sampleRate, len = Math.floor(rate * 1.6), n = Math.round(rate / freq);
+  const buf = ctx.createBuffer(1, len, rate), out = buf.getChannelData(0), ring = new Float32Array(n);
+  let last = 0;
+  for (let i = 0; i < n; i++) { last = last * 0.3 + (Math.random() * 2 - 1) * 0.7; ring[i] = last; }
+  for (let i = 0; i < len; i++) {
+    const j = i % n, next = ring[(i + 1) % n];
+    out[i] = ring[j];
+    ring[j] = (ring[j] + next) * 0.5 * 0.996;
+  }
+  return buf;
+}
+function ukulele(kind) {
+  if (!soundOn) return;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    // 夜はさらに小さく
+    // 和音が重なって割れないよう、まとめて押さえる
+    const limit = audio.createDynamicsCompressor();
+    limit.threshold.value = -10;
+    limit.connect(audio.destination);
+    const gain = audio.createGain();
+    gain.gain.value = document.body.dataset.theme === "night" ? 0.7 : 1.2;
+    gain.connect(limit);
+    // ふつうのウクレレの調弦(G C E A)で、Cの和音を上から下へなでる
+    const notes = kind === "pluck" ? [659.25] : [392, 261.63, 329.63, 523.25];
+    const t = audio.currentTime + 0.02;
+    notes.forEach((f, i) => {
+      if (!strings.has(f)) strings.set(f, pluckBuffer(audio, f));
+      const src = audio.createBufferSource();
+      src.buffer = strings.get(f);
+      src.connect(gain);
+      src.start(t + i * 0.035);
+    });
+  } catch {}
+}
+function showSound() {
+  $("sound").setAttribute("aria-pressed", String(soundOn));
+  label($("sound"), "music", soundOn ? "音あり" : "音なし");
+}
+showSound();
+$("sound").onclick = () => {
+  soundOn = !soundOn;
+  write(SOUND, soundOn ? "on" : "off");
+  showSound();
+  ukulele("pluck");
 };
 
 saveBtn.onclick = save;
