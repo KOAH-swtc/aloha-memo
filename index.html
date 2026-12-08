@@ -108,6 +108,13 @@
   #family-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;justify-items:center;margin:8px 0 4px}
   #family-pick button{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:16px;padding:4px 2px;font-size:11px;color:inherit}
   #family-pick .kid{width:44px;height:44px}
+  #family-names{display:grid;gap:6px;margin:10px 0 2px}
+  #family-names label{display:flex;align-items:center;gap:8px}
+  #family-names input{flex:1;min-width:0;font-size:15px}
+  .kids-pick button{display:inline-flex;flex-direction:column;align-items:center;border-radius:16px;font-size:11px;font-weight:800;color:inherit;line-height:1.2}
+  .kid-name{font-size:12px;font-weight:800;margin:0 4px 0 1px;color:var(--ink)}
+  body[data-theme="night"] .kid-name{color:#f3eee0}
+  #kid-filter .kid-name{margin:0 0 0 2px}
   #kid-filter{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
   #kid-filter button{padding:2px 8px;display:inline-flex;align-items:center;gap:2px;min-height:30px}
   #kid-filter button[aria-pressed="true"]{background:#1f716d;border-color:#1f716d;color:#fff}
@@ -433,8 +440,9 @@
       <div id="kinds"></div>
       <div class="kind-tools"><button type="button" class="small" id="kind-edit" aria-expanded="false" disabled><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>項目を足す・消す</button><button type="button" class="small" id="family-edit" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-child"/></svg>子どものマーク</button></div>
       <div id="family-editor" hidden>
-        子どもの人数分だけ、マークを選んでください(子どもに選んでもらうのもおすすめ)。名前は入れません。
+        子どもの人数分だけ、マークを選んでください(子どもに選んでもらうのもおすすめ)。
         <div id="family-pick" role="group" aria-label="子どものマーク"></div>
+        <div id="family-names"></div>
         <div class="status" id="family-status" role="status"></div>
       </div>
       <div id="kind-editor" hidden>
@@ -706,8 +714,14 @@ let editing = null, editingPlan = null, kindTouched = false;
 // 子どもマーク(名前は入れず、子どもごとにハワイの生き物を1つ決める)
 const STAMPS = { honu: "ホヌ", iruka: "イルカ", kujira: "クジラ", sakana: "おさかな", kani: "カニ", tako: "タコ", hitode: "ヒトデ", kai: "貝" };
 const FAMILY_KEY = "omoitsuki-family", MAX_FAMILY = 6;
-let family = [], pickedKids = [], kidFilter = "", savingFamily = false;
+// family: 決めたマークの並び / kidNames: マークに付けた名前(なくてもOK)
+let family = [], kidNames = {}, pickedKids = [], kidFilter = "", savingFamily = false;
 const cleanFamily = (list) => (Array.isArray(list) ? [...new Set(list.filter((k) => STAMPS[k]))].slice(0, MAX_FAMILY) : []);
+const cleanNames = (names) => Object.fromEntries(Object.entries(names && typeof names === "object" ? names : {})
+  .filter(([k, v]) => STAMPS[k] && typeof v === "string" && v.trim()).map(([k, v]) => [k, v.trim().slice(0, 8)]));
+const whoName = (k) => kidNames[k] || STAMPS[k];
+// マークと、名前があれば名前も並べる
+const kidTag = (k, small) => (kidNames[k] ? [kidMark(k, small), el("span", "kid-name", kidNames[k])] : [kidMark(k, small)]);
 const kidsOf = (p) => (Array.isArray(p.kids) ? p.kids.filter((k) => STAMPS[k]) : []);
 function kidMark(id, small) {
   const span = el("span", small ? "kid sm" : "kid");
@@ -857,8 +871,8 @@ function planItem(p, today) {
   actions.append(editBtn, delBtn);
   const name = kindName(p);
   const body = el("div", "body", !name || name === p.text ? p.text : `${name}｜${p.text}`);
-  body.prepend(...kidsOf(p).map((k) => kidMark(k, true)), ic(icon(p)));
-  if (kidsOf(p).length) body.setAttribute("aria-label", `${kidsOf(p).map((k) => STAMPS[k]).join("・")}の予定 ${body.textContent}`);
+  body.prepend(...kidsOf(p).flatMap((k) => kidTag(k, true)), ic(icon(p)));
+  if (kidsOf(p).length) body.setAttribute("aria-label", `${kidsOf(p).map(whoName).join("・")}の予定 ${name && name !== p.text ? `${name}｜${p.text}` : p.text}`);
   li.append(meta, body, actions);
   if (editingPlan?.id === p.id) li.classList.add("editing");
   return li;
@@ -871,7 +885,7 @@ function renderKidFilter(all) {
   box.replaceChildren(...["", ...used].map((k) => {
     const b = el("button", "chip small", k ? "" : "みんな");
     b.type = "button";
-    if (k) { b.append(kidMark(k, true)); b.setAttribute("aria-label", `${STAMPS[k]}の予定だけ`); }
+    if (k) { b.append(...kidTag(k, true)); b.setAttribute("aria-label", `${whoName(k)}の予定だけ`); }
     b.setAttribute("aria-pressed", String(k === kidFilter));
     b.onclick = () => { kidFilter = k; renderPlans(); };
     return b;
@@ -887,7 +901,8 @@ function renderKidsPick() {
     const b = el("button");
     b.type = "button";
     b.append(kidMark(k));
-    b.setAttribute("aria-label", STAMPS[k]);
+    if (kidNames[k]) b.append(kidNames[k]);
+    b.setAttribute("aria-label", whoName(k));
     b.setAttribute("aria-pressed", String(pickedKids.includes(k)));
     b.onclick = () => {
       pickedKids = pickedKids.includes(k) ? pickedKids.filter((x) => x !== k) : [...pickedKids, k];
@@ -906,7 +921,38 @@ function renderFamily() {
     b.onclick = () => saveFamily(family.includes(k) ? family.filter((x) => x !== k) : [...family, k], k);
     return b;
   }));
+  const names = $("family-names");
+  // 入力中に書き換えると打った文字が消えるので、名前の欄は並びが変わったときだけ作り直す
+  if (names.dataset.list !== family.join()) {
+    names.dataset.list = family.join();
+    names.replaceChildren(...(family.length ? [el("div", "", "名前を入れると、マークの横に出ます(入れなくても使えます)")] : []), ...family.map((k) => {
+      const row = el("label"), input = el("input");
+      input.type = "text";
+      input.maxLength = 8;
+      input.placeholder = `${STAMPS[k]}の子の名前(なくてもOK)`;
+      input.value = kidNames[k] || "";
+      input.setAttribute("aria-label", `${STAMPS[k]}の子の名前`);
+      input.onchange = () => saveNames(k, input.value);
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); input.blur(); } });
+      row.append(kidMark(k), input);
+      return row;
+    }));
+  }
   renderKidsPick();
+}
+
+async function saveNames(k, value) {
+  if (!store) return;
+  const next = cleanNames({ ...kidNames, [k]: value });
+  try {
+    await store.saveFamily(family, next);
+    kidNames = next;
+    renderPlans();
+    renderKidsPick();
+    familySay(next[k] ? `${STAMPS[k]}に「${next[k]}」と付けました` : `${STAMPS[k]}の名前を消しました`);
+  } catch {
+    familySay("保存できませんでした。もう一度試してください", true);
+  }
 }
 
 async function saveFamily(next, changed) {
@@ -914,7 +960,7 @@ async function saveFamily(next, changed) {
   if (next.length > MAX_FAMILY) return familySay(`マークは${MAX_FAMILY}つまでです`, true);
   savingFamily = true;
   try {
-    await store.saveFamily(next);
+    await store.saveFamily(next, kidNames);
     family = next;
     pickedKids = pickedKids.filter((k) => family.includes(k));
     renderFamily();
@@ -1282,12 +1328,16 @@ function localStore() {
   };
   memos = load().map(renameTag);
   try { kinds = cleanKinds(JSON.parse(read(KINDS_KEY) || "null"), 3); } catch {}
-  try { family = cleanFamily(JSON.parse(read(FAMILY_KEY) || "null")); } catch {}
+  try {
+    const saved = JSON.parse(read(FAMILY_KEY) || "null");
+    family = cleanFamily(Array.isArray(saved) ? saved : saved?.list);
+    kidNames = cleanNames(saved?.names);
+  } catch {}
   renderKinds();
   renderFamily();
   ready({
     saveKinds: async (list) => { if (!write(KINDS_KEY, JSON.stringify(list))) throw new Error("storage"); },
-    saveFamily: async (list) => { if (!write(FAMILY_KEY, JSON.stringify(list))) throw new Error("storage"); },
+    saveFamily: async (list, names) => { if (!write(FAMILY_KEY, JSON.stringify({ list, names }))) throw new Error("storage"); },
     add: async (m) => keep([{ ...m, id: String(m.createdAt) }, ...load()]),
     remove: async (id) => keep(load().filter((m) => m.id !== id)),
     update: async (id, patch) => keep(load().map((m) => (m.id === id ? { ...m, ...patch } : m))),
@@ -1312,6 +1362,7 @@ async function startStore() {
       const settings = all.find((m) => m.id === SETTINGS);
       kinds = cleanKinds(settings?.kinds, settings?.v);
       family = cleanFamily(settings?.family);
+      kidNames = cleanNames(settings?.kidNames);
       renderKinds();
       renderFamily();
       render();
@@ -1321,8 +1372,8 @@ async function startStore() {
   ready({
     // createdAtを最大にして、500件の読み込みから外れないようにする
     // 項目と子どものマークは同じ設定に入れる(片方を保存しても、もう片方は消さない)
-    saveKinds: (list) => col.doc(SETTINGS).set({ type: "settings", v: 3, kinds: list, family, createdAt: 9e15 }),
-    saveFamily: (list) => col.doc(SETTINGS).set({ type: "settings", v: 3, kinds, family: list, createdAt: 9e15 }),
+    saveKinds: (list) => col.doc(SETTINGS).set({ type: "settings", v: 3, kinds: list, family, kidNames, createdAt: 9e15 }),
+    saveFamily: (list, names) => col.doc(SETTINGS).set({ type: "settings", v: 3, kinds, family: list, kidNames: names, createdAt: 9e15 }),
     add: (m) => col.doc().set(m),
     remove: (id) => col.doc(id).delete(),
     update: (id, patch) => col.doc(id).update(patch),
