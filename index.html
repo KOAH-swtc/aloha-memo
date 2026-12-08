@@ -93,25 +93,26 @@
   .grid button.has{border-color:var(--coral)}
   .grid button[aria-pressed="true"]{background:var(--sea);color:#fff}
   .grid .mark{font-size:10px;height:12px}
-  /* 子どもマーク: 番号入りのお花。色と番号の両方で見分ける */
-  .kid{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;vertical-align:middle}
-  .kid svg{position:absolute;inset:0;width:100%;height:100%}
-  .kid b{position:relative;color:#fff;font-size:13px;font-weight:800;line-height:1}
-  .kid.k1{color:#b4532f}.kid.k2{color:#1f716d}.kid.k3{color:#c7861a}.kid.k4{color:#7b5aa6}
-  .kid.sm{width:25px;height:25px}.kid.sm b{font-size:11px}
-  .kids-pick{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:10px 0 2px;font-size:13px;color:var(--sub)}
+  /* 子どもマーク: ハワイの生き物スタンプ。子どもごとに1つ選ぶ */
+  .kid{display:inline-block;width:34px;height:34px;flex:none;vertical-align:middle}
+  .kid svg{display:block;width:100%;height:100%}
+  .kid.sm{width:24px;height:24px}
+  .kids-pick{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:10px 0 2px;font-size:13px;color:var(--sub)}
   .kids-pick > span{flex-basis:100%}
-  .kids-pick .kid{width:38px;height:38px}.kids-pick .kid b{font-size:16px}
-  .kids-pick button{padding:2px;border-radius:999px;border:2px dashed transparent;background:none;opacity:.5;transition:opacity .15s,transform .15s}
-  .kids-pick button[aria-pressed="true"]{opacity:1;border-style:solid;border-color:#1f716d;transform:scale(1.08)}
-  body[data-theme="night"] .kids-pick button[aria-pressed="true"]{border-color:#8fe0d6}
-  #kid-filter{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-  #kid-filter button{padding:2px 8px;display:inline-flex;align-items:center;gap:2px}
+  .kids-pick button,#family-pick button{padding:2px;border-radius:999px;border:3px solid transparent;background:none;opacity:.45;transition:opacity .15s,transform .15s}
+  .kids-pick button[aria-pressed="true"],#family-pick button[aria-pressed="true"]{opacity:1;border-color:#1f716d;transform:scale(1.08)}
+  body[data-theme="night"] .kids-pick button[aria-pressed="true"],body[data-theme="night"] #family-pick button[aria-pressed="true"]{border-color:#8fe0d6}
+  .kids-pick .kid{width:40px;height:40px}
+  #family-editor{background:#fbf8f1;border-radius:16px;padding:12px;margin-bottom:12px;font-size:12px;color:#8c7b6a}
+  body[data-theme="night"] #family-editor{background:#142141;color:#b9c5da}
+  #family-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;justify-items:center;margin:8px 0 4px}
+  #family-pick button{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:16px;padding:4px 2px;font-size:11px;color:inherit}
+  #family-pick .kid{width:44px;height:44px}
+  #kid-filter{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  #kid-filter button{padding:2px 8px;display:inline-flex;align-items:center;gap:2px;min-height:30px}
   #kid-filter button[aria-pressed="true"]{background:#1f716d;border-color:#1f716d;color:#fff}
-  .grid .dots{display:flex;gap:2px;height:6px;margin-top:1px}
-  .grid .dots i{width:6px;height:6px;border-radius:50%;background:currentColor}
-  .grid .dots i.k1{color:#b4532f}.grid .dots i.k2{color:#1f716d}.grid .dots i.k3{color:#c7861a}.grid .dots i.k4{color:#7b5aa6}
-  .grid button[aria-pressed="true"] .dots i{box-shadow:0 0 0 1.5px #fff}
+  .grid .dots{display:flex;gap:1px;height:13px;margin-top:1px}
+  .grid .dots .kid{width:13px;height:13px}
   li.plan .body .kid{margin-right:2px}
   .badge{background:var(--sea);color:#fff;border-radius:999px;padding:0 9px;font-weight:800}
   .badge.today{background:var(--coral)}
@@ -158,7 +159,7 @@
   #kinds{grid-template-columns:repeat(4,1fr);margin:0 0 8px}
   #tags .chip,#kinds .chip{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:16px;padding:8px 4px;font-size:13px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
   #tags .ic,#kinds .ic{width:26px;height:26px;stroke-width:1.8;margin:0}
-  .kind-tools{display:flex;justify-content:flex-end;margin-bottom:10px}
+  .kind-tools{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-bottom:10px}
   #kind-editor{background:#fbf8f1;border-radius:16px;padding:12px;margin-bottom:12px}
   #kind-editor .hint{font-size:12px;color:#8c7b6a}
   #kind-editor .row{margin:4px 0 12px}
@@ -297,7 +298,14 @@
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 11V9a3 3 0 0 1 3-3h11l-3-3M19 13v2a3 3 0 0 1-3 3H5l3 3"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-kid-flower" viewBox="-12 -12 24 24"><g fill="currentColor"><circle cx="0" cy="-6" r="5.6"/><circle cx="5.7" cy="-1.9" r="5.6"/><circle cx="3.5" cy="4.9" r="5.6"/><circle cx="-3.5" cy="4.9" r="5.6"/><circle cx="-5.7" cy="-1.9" r="5.6"/></g><circle r="6.4" fill="currentColor"/><circle r="6.4" fill="#000" opacity=".12"/></symbol>
+  <symbol id="st-honu" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#dff1e8"/><g fill="#6fbf98"><circle cx="16" cy="6.5" r="3.6"/><ellipse cx="8" cy="11" rx="4" ry="2.4" transform="rotate(-30 8 11)"/><ellipse cx="24" cy="11" rx="4" ry="2.4" transform="rotate(30 24 11)"/><ellipse cx="9" cy="24" rx="3.4" ry="2" transform="rotate(35 9 24)"/><ellipse cx="23" cy="24" rx="3.4" ry="2" transform="rotate(-35 23 24)"/></g><ellipse cx="16" cy="17.5" rx="7.6" ry="8.4" fill="#2f8a6a"/><g fill="#5bb08a"><circle cx="16" cy="14" r="2.3"/><circle cx="12.4" cy="19" r="2"/><circle cx="19.6" cy="19" r="2"/><circle cx="16" cy="22.6" r="1.6"/></g><circle cx="14.7" cy="5.8" r=".8" fill="#24413a"/><circle cx="17.3" cy="5.8" r=".8" fill="#24413a"/></symbol>
+  <symbol id="st-iruka" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#dcecf8"/><path d="M13 9.5 Q17 6 19.5 9 L16.5 11 Z" fill="#3f7fb5"/><path d="M24 16 Q28 12 30 11.5 Q29 15 27.5 16.5 Q29.5 18.5 30 21 Q27 20 24 18 Z" fill="#3f7fb5"/><ellipse cx="15" cy="16.5" rx="10.5" ry="6" fill="#4f93cc"/><ellipse cx="14" cy="19" rx="7.5" ry="3" fill="#cfe5f5"/><ellipse cx="4.5" cy="18" rx="3" ry="1.8" fill="#4f93cc"/><path d="M14 21 Q16 25 12 25.5 Q12.5 23 12 21.5 Z" fill="#3f7fb5"/><circle cx="8.8" cy="15" r="1.1" fill="#1f3550"/><circle cx="9.1" cy="14.7" r=".35" fill="#fff"/></symbol>
+  <symbol id="st-kujira" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#dfe6f6"/><path d="M12 9 Q12 5 9.5 4 M12 9 Q12 5 14.5 4" stroke="#7fb2e6" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M23 18 Q26 13 29.5 11 Q29 14.5 27 16 Q29.5 16.5 30 19 Q26.5 19.5 23.5 21 Z" fill="#2c5a96"/><path d="M3.5 18 Q3.5 10 13 10 Q24 10 25 18 Q24.5 26 13.5 26 Q3.5 26 3.5 18 Z" fill="#3a6db0"/><path d="M4.2 20 Q13 25 24.5 20 Q23 25.5 13.5 25.6 Q5 25.6 4.2 20 Z" fill="#c9dbf2"/><circle cx="9" cy="16.5" r="1.2" fill="#14284a"/><circle cx="9.3" cy="16.2" r=".4" fill="#fff"/><circle cx="7.3" cy="19" r="1.1" fill="#f2a9a0" opacity=".8"/></symbol>
+  <symbol id="st-sakana" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fdf0d6"/><path d="M21 16 L29.5 9.5 Q27.5 16 29.5 22.5 Z" fill="#e58b1f"/><path d="M12 10.5 Q15 6.5 19 9 Z" fill="#e58b1f"/><ellipse cx="13.5" cy="16" rx="9.5" ry="6.8" fill="#f4a531"/><path d="M15 9.6 Q12.5 16 15 22.4" stroke="#fff3dc" stroke-width="2" fill="none"/><circle cx="8.5" cy="14.5" r="1.4" fill="#3b2a14"/><circle cx="8.9" cy="14.1" r=".45" fill="#fff"/><path d="M5.2 17.8 Q6 18.8 7 18.2" stroke="#3b2a14" stroke-width=".8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="st-kani" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fbe2da"/><g stroke="#c9472d" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M9 20 L4.5 23 M9.5 22.5 L6 26 M23 20 L27.5 23 M22.5 22.5 L26 26"/><path d="M10 15 L7 11.5 M22 15 L25 11.5"/><path d="M13.5 13 L13 9.5 M18.5 13 L19 9.5"/></g><circle cx="6" cy="9.5" r="3.4" fill="#d9573b"/><circle cx="26" cy="9.5" r="3.4" fill="#d9573b"/><path d="M4.3 8 L6 9.6 L3.6 10.4 Z M27.7 8 L26 9.6 L28.4 10.4 Z" fill="#fbe2da"/><ellipse cx="16" cy="18.5" rx="8.5" ry="6" fill="#d9573b"/><circle cx="13" cy="8.8" r="1.9" fill="#fff"/><circle cx="19" cy="8.8" r="1.9" fill="#fff"/><circle cx="13.2" cy="9" r="1" fill="#3a1a12"/><circle cx="18.8" cy="9" r="1" fill="#3a1a12"/><path d="M13.5 20 Q16 22 18.5 20" stroke="#8f2c1b" stroke-width="1" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="st-tako" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#f5e0ef"/><g fill="#c2629f"><path d="M8 17 Q4 24 6.5 27 Q8 24 11 20 Z"/><path d="M12 19 Q10.5 26 13 28 Q14.5 25 15 20 Z"/><path d="M20 19 Q21.5 26 19 28 Q17.5 25 17 20 Z"/><path d="M24 17 Q28 24 25.5 27 Q24 24 21 20 Z"/></g><path d="M6.5 14.5 Q6.5 4.5 16 4.5 Q25.5 4.5 25.5 14.5 Q25.5 21 16 21 Q6.5 21 6.5 14.5 Z" fill="#d274b0"/><circle cx="12.5" cy="13.5" r="1.4" fill="#3a1630"/><circle cx="19.5" cy="13.5" r="1.4" fill="#3a1630"/><circle cx="12.9" cy="13.1" r=".45" fill="#fff"/><circle cx="19.9" cy="13.1" r=".45" fill="#fff"/><path d="M14.5 17 Q16 18.2 17.5 17" stroke="#3a1630" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="10.5" cy="16" r="1.1" fill="#f3a7cf"/><circle cx="21.5" cy="16" r="1.1" fill="#f3a7cf"/></symbol>
+  <symbol id="st-hitode" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fde3da"/><path d="M16 4.5 L19 12.3 L27.3 12.6 L20.8 17.8 L23.1 25.8 L16 21.2 L8.9 25.8 L11.2 17.8 L4.7 12.6 L13 12.3 Z" fill="#f07c5a" stroke="#f07c5a" stroke-width="3" stroke-linejoin="round"/><g fill="#fbc0aa"><circle cx="16" cy="9" r=".9"/><circle cx="23.5" cy="13.6" r=".9"/><circle cx="20.6" cy="22.4" r=".9"/><circle cx="11.4" cy="22.4" r=".9"/><circle cx="8.5" cy="13.6" r=".9"/></g><circle cx="14.2" cy="15.5" r="1" fill="#4a1d12"/><circle cx="17.8" cy="15.5" r="1" fill="#4a1d12"/><path d="M14.6 18 Q16 19 17.4 18" stroke="#4a1d12" stroke-width=".8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="st-kai" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#f6ecd5"/><path d="M13 24.5 L19 24.5 L18 27.5 L14 27.5 Z" fill="#c9974a"/><path d="M16 25 L5 13.5 Q6 5 16 4.5 Q26 5 27 13.5 Z" fill="#dfae5c" stroke="#dfae5c" stroke-width="1.5" stroke-linejoin="round"/><g stroke="#f6e2b8" stroke-width="1.3" stroke-linecap="round"><path d="M16 24 L16 6"/><path d="M16 24 L10.5 7.5"/><path d="M16 24 L21.5 7.5"/><path d="M16 24 L7 11.5"/><path d="M16 24 L25 11.5"/></g></symbol>
   <symbol id="hib" viewBox="-50 -50 100 100">
     <g fill="currentColor" stroke="#fff" stroke-width="2">
       <ellipse cx="0" cy="-24" rx="19" ry="24"/><ellipse cx="0" cy="-24" rx="19" ry="24" transform="rotate(72)"/><ellipse cx="0" cy="-24" rx="19" ry="24" transform="rotate(144)"/><ellipse cx="0" cy="-24" rx="19" ry="24" transform="rotate(216)"/><ellipse cx="0" cy="-24" rx="19" ry="24" transform="rotate(288)"/>
@@ -423,7 +431,12 @@
       <svg class="deco a" aria-hidden="true"><use href="#hib"/></svg>
       <svg class="deco b" aria-hidden="true"><use href="#plu"/></svg>
       <div id="kinds"></div>
-      <div class="kind-tools"><button type="button" class="small" id="kind-edit" aria-expanded="false" disabled><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>項目を足す・消す</button></div>
+      <div class="kind-tools"><button type="button" class="small" id="kind-edit" aria-expanded="false" disabled><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>項目を足す・消す</button><button type="button" class="small" id="family-edit" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-child"/></svg>子どものマーク</button></div>
+      <div id="family-editor" hidden>
+        子どもの人数分だけ、マークを選んでください(子どもに選んでもらうのもおすすめ)。名前は入れません。
+        <div id="family-pick" role="group" aria-label="子どものマーク"></div>
+        <div class="status" id="family-status" role="status"></div>
+      </div>
       <div id="kind-editor" hidden>
         <div class="hint">いまの項目(押すと消えます。入れた予定は残ります)</div>
         <div class="row" id="kind-remove"></div>
@@ -432,7 +445,7 @@
         <div class="kind-new"><input type="text" id="kind-name" maxlength="10" placeholder="例: 美容院" aria-label="新しい項目の名前"><button type="button" id="kind-add">追加</button></div>
         <div class="status" id="kind-status" role="status"></div>
       </div>
-      <div class="kids-pick" id="kids-pick" role="group" aria-label="だれの予定か"><span>だれの予定？(選ばなくてもOK)</span></div>
+      <div class="kids-pick" id="kids-pick" role="group" aria-label="だれの予定か" hidden><span>だれの予定？(選ばなくてもOK)</span></div>
       <input type="text" id="plan-text" placeholder="予定の内容" aria-label="予定の内容" maxlength="200">
       <div class="when">
         <label>日付<input type="date" id="plan-date"></label>
@@ -690,14 +703,19 @@ const renameTag = (m) => (m.tag === "noteネタ" ? { ...m, tag: "SNS" } : m);
 const CHECKABLE = ["やること", "買い物"];
 let tag = "やること", filter = "すべて", memos = [], store = null, busy = false;
 let editing = null, editingPlan = null, kindTouched = false;
-// 子どもマーク(名前は入れず、何番目の子かを番号と色で示す)
-const KIDS = [1, 2, 3, 4];
-let pickedKids = [], kidFilter = 0;
-const kidsOf = (p) => (Array.isArray(p.kids) ? p.kids.filter((k) => KIDS.includes(k)).sort() : []);
-function kidMark(n, small) {
-  const span = el("span", `kid k${n}${small ? " sm" : ""}`);
-  span.append(ic("kid-flower"), el("b", "", String(n)));
-  span.querySelector("svg").removeAttribute("class");
+// 子どもマーク(名前は入れず、子どもごとにハワイの生き物を1つ決める)
+const STAMPS = { honu: "ホヌ", iruka: "イルカ", kujira: "クジラ", sakana: "おさかな", kani: "カニ", tako: "タコ", hitode: "ヒトデ", kai: "貝" };
+const FAMILY_KEY = "omoitsuki-family", MAX_FAMILY = 6;
+let family = [], pickedKids = [], kidFilter = "", savingFamily = false;
+const cleanFamily = (list) => (Array.isArray(list) ? [...new Set(list.filter((k) => STAMPS[k]))].slice(0, MAX_FAMILY) : []);
+const kidsOf = (p) => (Array.isArray(p.kids) ? p.kids.filter((k) => STAMPS[k]) : []);
+function kidMark(id, small) {
+  const span = el("span", small ? "kid sm" : "kid");
+  const svg = document.createElementNS(SVG, "svg"), use = document.createElementNS(SVG, "use");
+  svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", "#st-" + id);
+  svg.appendChild(use);
+  span.appendChild(svg);
   return span;
 }
 
@@ -808,7 +826,8 @@ function renderCalendar(all) {
     const mark = el("span", "mark", count > 1 ? String(count) : "");
     if (count) mark.prepend(ic(icon(onDay[0])));
     const dots = el("span", "dots");
-    for (const k of KIDS) if (onDay.some((p) => kidsOf(p).includes(k))) dots.appendChild(el("i", `k${k}`));
+    const who = [...new Set(onDay.flatMap(kidsOf))];
+    for (const k of who.slice(0, 3)) dots.appendChild(kidMark(k));
     b.append(el("span", "", String(d)), mark, dots);
     b.onclick = () => {
       picked = picked === key ? "" : key;
@@ -838,21 +857,21 @@ function planItem(p, today) {
   actions.append(editBtn, delBtn);
   const name = kindName(p);
   const body = el("div", "body", !name || name === p.text ? p.text : `${name}｜${p.text}`);
-  body.prepend(ic(icon(p)), ...kidsOf(p).map((k) => kidMark(k, true)));
-  if (kidsOf(p).length) body.setAttribute("aria-label", `${kidsOf(p).map((k) => `${k}人目`).join("・")}の予定 ${body.textContent}`);
+  body.prepend(...kidsOf(p).map((k) => kidMark(k, true)), ic(icon(p)));
+  if (kidsOf(p).length) body.setAttribute("aria-label", `${kidsOf(p).map((k) => STAMPS[k]).join("・")}の予定 ${body.textContent}`);
   li.append(meta, body, actions);
   if (editingPlan?.id === p.id) li.classList.add("editing");
   return li;
 }
 
 function renderKidFilter(all) {
-  const box = $("kid-filter"), used = KIDS.filter((k) => all.some((p) => kidsOf(p).includes(k)));
-  if (kidFilter && !used.includes(kidFilter)) kidFilter = 0;
+  const box = $("kid-filter"), used = Object.keys(STAMPS).filter((k) => all.some((p) => kidsOf(p).includes(k)));
+  if (kidFilter && !used.includes(kidFilter)) kidFilter = "";
   box.hidden = !used.length;
-  box.replaceChildren(...[0, ...used].map((k) => {
+  box.replaceChildren(...["", ...used].map((k) => {
     const b = el("button", "chip small", k ? "" : "みんな");
     b.type = "button";
-    if (k) { b.append(kidMark(k, true)); b.setAttribute("aria-label", `${k}人目の予定だけ`); }
+    if (k) { b.append(kidMark(k, true)); b.setAttribute("aria-label", `${STAMPS[k]}の予定だけ`); }
     b.setAttribute("aria-pressed", String(k === kidFilter));
     b.onclick = () => { kidFilter = k; renderPlans(); };
     return b;
@@ -861,19 +880,62 @@ function renderKidFilter(all) {
 
 function renderKidsPick() {
   const box = $("kids-pick");
-  box.replaceChildren(box.firstElementChild, ...KIDS.map((k) => {
+  // 決めたマークのほか、直している予定に付いているマークも出す
+  const shown = [...new Set([...family, ...pickedKids])];
+  box.hidden = !shown.length;
+  box.replaceChildren(box.firstElementChild, ...shown.map((k) => {
     const b = el("button");
     b.type = "button";
     b.append(kidMark(k));
-    b.setAttribute("aria-label", `${k}人目`);
+    b.setAttribute("aria-label", STAMPS[k]);
     b.setAttribute("aria-pressed", String(pickedKids.includes(k)));
     b.onclick = () => {
-      pickedKids = pickedKids.includes(k) ? pickedKids.filter((x) => x !== k) : [...pickedKids, k].sort();
+      pickedKids = pickedKids.includes(k) ? pickedKids.filter((x) => x !== k) : [...pickedKids, k];
       renderKidsPick();
     };
     return b;
   }));
 }
+
+function renderFamily() {
+  $("family-pick").replaceChildren(...Object.keys(STAMPS).map((k) => {
+    const b = el("button");
+    b.type = "button";
+    b.append(kidMark(k), el("span", "", STAMPS[k]));
+    b.setAttribute("aria-pressed", String(family.includes(k)));
+    b.onclick = () => saveFamily(family.includes(k) ? family.filter((x) => x !== k) : [...family, k], k);
+    return b;
+  }));
+  renderKidsPick();
+}
+
+async function saveFamily(next, changed) {
+  if (!store || savingFamily) return;
+  if (next.length > MAX_FAMILY) return familySay(`マークは${MAX_FAMILY}つまでです`, true);
+  savingFamily = true;
+  try {
+    await store.saveFamily(next);
+    family = next;
+    pickedKids = pickedKids.filter((k) => family.includes(k));
+    renderFamily();
+    familySay(family.includes(changed) ? `${STAMPS[changed]}を足しました` : `${STAMPS[changed]}を外しました(入れた予定のマークは残ります)`);
+  } catch {
+    familySay("保存できませんでした。もう一度試してください", true);
+  } finally {
+    savingFamily = false;
+  }
+}
+function familySay(message, warn = false) {
+  $("family-status").textContent = message;
+  $("family-status").classList.toggle("warn", warn);
+}
+$("family-edit").onclick = () => {
+  const open = $("family-editor").hidden;
+  $("family-editor").hidden = !open;
+  $("family-edit").setAttribute("aria-expanded", String(open));
+  label($("family-edit"), open ? "check" : "child", open ? "マークを決め終わる" : "子どものマーク");
+  familySay("");
+};
 
 function renderPlans() {
   const all = plans(), today = ymd(new Date());
@@ -1220,9 +1282,12 @@ function localStore() {
   };
   memos = load().map(renameTag);
   try { kinds = cleanKinds(JSON.parse(read(KINDS_KEY) || "null"), 3); } catch {}
+  try { family = cleanFamily(JSON.parse(read(FAMILY_KEY) || "null")); } catch {}
   renderKinds();
+  renderFamily();
   ready({
     saveKinds: async (list) => { if (!write(KINDS_KEY, JSON.stringify(list))) throw new Error("storage"); },
+    saveFamily: async (list) => { if (!write(FAMILY_KEY, JSON.stringify(list))) throw new Error("storage"); },
     add: async (m) => keep([{ ...m, id: String(m.createdAt) }, ...load()]),
     remove: async (id) => keep(load().filter((m) => m.id !== id)),
     update: async (id, patch) => keep(load().map((m) => (m.id === id ? { ...m, ...patch } : m))),
@@ -1246,14 +1311,18 @@ async function startStore() {
       memos = all.filter((m) => m.id !== SETTINGS);
       const settings = all.find((m) => m.id === SETTINGS);
       kinds = cleanKinds(settings?.kinds, settings?.v);
+      family = cleanFamily(settings?.family);
       renderKinds();
+      renderFamily();
       render();
     },
     () => { clearTimeout(timer); say("メモを読み込めませんでした。開き直してください", true); },
   );
   ready({
     // createdAtを最大にして、500件の読み込みから外れないようにする
-    saveKinds: (list) => col.doc(SETTINGS).set({ type: "settings", v: 3, kinds: list, createdAt: 9e15 }),
+    // 項目と子どものマークは同じ設定に入れる(片方を保存しても、もう片方は消さない)
+    saveKinds: (list) => col.doc(SETTINGS).set({ type: "settings", v: 3, kinds: list, family, createdAt: 9e15 }),
+    saveFamily: (list) => col.doc(SETTINGS).set({ type: "settings", v: 3, kinds, family: list, createdAt: 9e15 }),
     add: (m) => col.doc().set(m),
     remove: (id) => col.doc(id).delete(),
     update: (id, patch) => col.doc(id).update(patch),
